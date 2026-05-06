@@ -1,0 +1,392 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Appointments {
+  AppointmentID              Int                      @id(map: "PK__Appointm__8ECDFCA266DC1EBE") @default(autoincrement())
+  AppointmentDescription     String?                  @db.NVarChar(255)
+  AppointmentRecommendations String?                  @db.NVarChar(255)
+  AppointmentStartDateTime   DateTime?                @db.DateTime
+  AppointmentEndDateTime     DateTime?                @db.DateTime
+  CreateDatetime             DateTime?                @default(now(), map: "DF__Appointme__Creat__5AB9788F") @db.DateTime
+  UpdateDatetime             DateTime?                @db.DateTime
+  BookingsOfAppointments     BookingsOfAppointments[]
+  Invoices                   Invoices?
+  MaterialUsage              MaterialUsage[]
+}
+
+model BookingsOfAppointments {
+  BookingsOfAppointmentID Int                @id(map: "PK__Bookings__AE5634F89A4E934C") @default(autoincrement())
+  ProcedureBookingsID     Int?               @unique(map: "UQ__Bookings__87A429B0E0BA83CB")
+  AppointmentID           Int?
+  CreateDatetime          DateTime?          @default(now(), map: "DF__BookingsO__Creat__59C55456") @db.DateTime
+  UpdateDatetime          DateTime?          @db.DateTime
+  Appointments            Appointments?      @relation(fields: [AppointmentID], references: [AppointmentID], onDelete: NoAction, onUpdate: NoAction, map: "FK__BookingsO__Appoi__5F7E2DAC")
+  ProcedureBookings       ProcedureBookings? @relation(fields: [ProcedureBookingsID], references: [ProcedureBookingID], onDelete: NoAction, onUpdate: NoAction, map: "FK__BookingsO__Proce__5E8A0973")
+}
+
+model Cities {
+  CityID         Int         @id(map: "PK__Cities__F2D21A963FF886EA") @default(autoincrement())
+  CityName       String?     @db.NVarChar(60)
+  CountryID      Int?
+  CreateDatetime DateTime?   @default(now(), map: "DF__Cities__CreateDa__625A9A57") @db.DateTime
+  UpdateDatetime DateTime?   @db.DateTime
+  Countries      Countries?  @relation(fields: [CountryID], references: [CountryID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Cities__CountryI__619B8048")
+  Clinics        Clinics[]
+  Suppliers      Suppliers[]
+}
+
+model ClinicMaterialStock {
+  ClinicMaterialStockID        Int                       @id(map: "PK__ClinicMa__89C44377BA628E33") @default(autoincrement())
+  ClinicMaterialQuantityOnHand Decimal?                  @default(0, map: "DF__ClinicMat__Clini__0A9D95DB") @db.Decimal(7, 2)
+  ClinicID                     Int?
+  MaterialID                   Int?
+  CreateDatetime               DateTime?                 @default(now(), map: "DF__ClinicMat__Creat__5BAD9CC8") @db.DateTime
+  UpdateDatetime               DateTime?                 @db.DateTime
+  Clinics                      Clinics?                  @relation(fields: [ClinicID], references: [ClinicID], onDelete: NoAction, onUpdate: NoAction, map: "FK__ClinicMat__Clini__0B91BA14")
+  Materials                    Materials?                @relation(fields: [MaterialID], references: [MaterialID], onDelete: NoAction, onUpdate: NoAction, map: "FK__ClinicMat__Mater__0C85DE4D")
+  MaterialUsage                MaterialUsage[]
+  SupplyDeliveryMaterials      SupplyDeliveryMaterials[]
+}
+
+model Clinics {
+  ClinicID            Int                   @id(map: "PK__Clinics__3347C2FD6BE5E47F") @default(autoincrement())
+  ClinicName          String?               @db.NVarChar(60)
+  ClinicAddress       String?               @db.NVarChar(255)
+  ClinicPhone         String?               @db.VarChar(13)
+  CityID              Int?
+  CreateDatetime      DateTime?             @default(now(), map: "DF__Clinics__CreateD__4E53A1AA") @db.DateTime
+  UpdateDatetime      DateTime?             @db.DateTime
+  ClinicMaterialStock ClinicMaterialStock[]
+  Cities              Cities?               @relation(fields: [CityID], references: [CityID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Clinics__CityID__628FA481")
+  ClinicSchedules     ClinicSchedules[]
+  Rooms               Rooms[]
+  SupplyRequests      SupplyRequests[]
+}
+
+model ClinicSchedules {
+  ClinicScheduleID Int        @id(map: "PK__ClinicSc__D17FF8DBD043BB00") @default(autoincrement())
+  WorkDayID        Int?
+  WorkHourID       Int?
+  ClinicID         Int?
+  CreateDatetime   DateTime?  @default(now(), map: "DF__ClinicSch__Creat__540C7B00") @db.DateTime
+  UpdateDatetime   DateTime?  @db.DateTime
+  Clinics          Clinics?   @relation(fields: [ClinicID], references: [ClinicID], onDelete: Cascade, onUpdate: NoAction, map: "FK__ClinicSch__Clini__6383C8BA")
+  WorkDays         WorkDays?  @relation(fields: [WorkDayID], references: [WorkDayID], onDelete: NoAction, onUpdate: NoAction, map: "FK__ClinicSch__WorkD__6477ECF3")
+  WorkHours        WorkHours? @relation(fields: [WorkHourID], references: [WorkHourID], onDelete: NoAction, onUpdate: NoAction, map: "FK__ClinicSch__WorkH__656C112C")
+}
+
+model Countries {
+  CountryID            Int                    @id(map: "PK__Countrie__10D160BFD5CBDF2C") @default(autoincrement())
+  CountryName          String?                @db.NVarChar(60)
+  CreateDatetime       DateTime?              @default(now(), map: "DF__Countries__Creat__6166761E") @db.DateTime
+  UpdateDatetime       DateTime?              @db.DateTime
+  Cities               Cities[]
+  MaterialManufacturer MaterialManufacturer[]
+}
+
+model DoctorProcedures {
+  DoctorProcedureID Int                 @id(map: "PK__DoctorPr__9898E126D8E52DE7") @default(autoincrement())
+  DoctorID          Int?
+  ProcedureID       Int?
+  CreateDatetime    DateTime?           @default(now(), map: "DF__DoctorPro__Creat__55009F39") @db.DateTime
+  UpdateDatetime    DateTime?           @db.DateTime
+  Doctors           Doctors?            @relation(fields: [DoctorID], references: [DoctorID], onDelete: NoAction, onUpdate: NoAction, map: "FK__DoctorPro__Docto__66603565")
+  Procedures        Procedures?         @relation(fields: [ProcedureID], references: [ProcedureID], onDelete: NoAction, onUpdate: NoAction, map: "FK__DoctorPro__Proce__498EEC8D")
+  ProcedureBookings ProcedureBookings[]
+}
+
+model Doctors {
+  DoctorID               Int                    @id(map: "PK__Doctors__2DC00EDF549C460B") @default(autoincrement())
+  DoctorFullName         String?                @db.NVarChar(60)
+  DoctorPhone            String?                @db.VarChar(13)
+  DoctorSpecializationID Int?
+  RoomID                 Int?
+  CreateDatetime         DateTime?              @default(now(), map: "DF__Doctors__CreateD__503BEA1C") @db.DateTime
+  UpdateDatetime         DateTime?              @db.DateTime
+  DoctorProcedures       DoctorProcedures[]
+  DoctorSpecializations  DoctorSpecializations? @relation(fields: [DoctorSpecializationID], references: [DoctorSpecializationID], onDelete: NoAction, map: "FK__Doctors__DoctorS__40F9A68C")
+  Rooms                  Rooms?                 @relation(fields: [RoomID], references: [RoomID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Doctors__RoomID__693CA210")
+  DoctorSchedules        DoctorSchedules[]
+}
+
+model DoctorSchedules {
+  DoctorScheduleID Int        @id(map: "PK__DoctorSc__8B4DFC3CE65B6DC6") @default(autoincrement())
+  WorkDayID        Int?
+  WorkHourID       Int?
+  DoctorID         Int?
+  CreateDatetime   DateTime?  @default(now(), map: "DF__DoctorSch__Creat__531856C7") @db.DateTime
+  UpdateDatetime   DateTime?  @db.DateTime
+  Doctors          Doctors?   @relation(fields: [DoctorID], references: [DoctorID], onDelete: NoAction, onUpdate: NoAction, map: "FK__DoctorSch__Docto__4E53A1AA")
+  WorkDays         WorkDays?  @relation(fields: [WorkDayID], references: [WorkDayID], onDelete: NoAction, onUpdate: NoAction, map: "FK__DoctorSch__WorkD__6B24EA82")
+  WorkHours        WorkHours? @relation(fields: [WorkHourID], references: [WorkHourID], onDelete: NoAction, onUpdate: NoAction, map: "FK__DoctorSch__WorkH__6C190EBB")
+}
+
+model DoctorSpecializations {
+  DoctorSpecializationID   Int       @id(map: "PK__DoctorSp__14F6ED6D4D8FFB03") @default(autoincrement())
+  DoctorSpecializationName String?   @db.NVarChar(40)
+  CreateDatetime           DateTime? @default(now(), map: "DF__DoctorSpe__Creat__634EBE90") @db.DateTime
+  UpdateDatetime           DateTime? @db.DateTime
+  Doctors                  Doctors[]
+}
+
+model Invoices {
+  InvoiceID       Int             @id(map: "PK__Invoices__D796AAD51494E034") @default(autoincrement())
+  InvoiceNumber   String?         @unique(map: "UQ__Invoices__D776E98155B0C928") @db.NVarChar(20)
+  InvoiceAmount   Decimal?        @db.Decimal(8, 2)
+  PaymentMethodID Int?
+  AppointmentID   Int?            @unique(map: "UQ__Invoices__8ECDFCA30F4A75A1")
+  PaymentDateTime DateTime?       @db.DateTime
+  CreateDatetime  DateTime?       @default(now(), map: "DF__Invoices__Create__57DD0BE4") @db.DateTime
+  UpdateDatetime  DateTime?       @db.DateTime
+  Appointments    Appointments?   @relation(fields: [AppointmentID], references: [AppointmentID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Invoices__Appoin__662B2B3B")
+  PaymentMethods  PaymentMethods? @relation(fields: [PaymentMethodID], references: [PaymentMethodID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Invoices__Paymen__6E01572D")
+}
+
+model MaterialBaseUnit {
+  MaterialBaseUnitID   Int         @id(map: "PK__Material__6636C113A191B52C") @default(autoincrement())
+  MaterialBaseUnitName String?     @db.NVarChar(10)
+  CreateDatetime       DateTime?   @default(now(), map: "DF__MaterialB__Creat__690797E6") @db.DateTime
+  UpdateDatetime       DateTime?   @db.DateTime
+  Materials            Materials[]
+}
+
+model MaterialCategories {
+  MaterialCategoryID   Int         @id(map: "PK__Material__32F969393CA2D7B7") @default(autoincrement())
+  MaterialCategoryName String?     @db.NVarChar(40)
+  CreateDatetime       DateTime?   @default(now(), map: "DF__MaterialC__Creat__681373AD") @db.DateTime
+  UpdateDatetime       DateTime?   @db.DateTime
+  Materials            Materials[]
+}
+
+model MaterialManufacturer {
+  MaterialManufacturerID   Int         @id(map: "PK__Material__45EC1881C196E57C") @default(autoincrement())
+  MaterialManufacturerName String?     @db.NVarChar(50)
+  CountryID                Int?
+  CreateDatetime           DateTime?   @default(now(), map: "DF__MaterialM__Creat__69FBBC1F") @db.DateTime
+  UpdateDatetime           DateTime?   @db.DateTime
+  Countries                Countries?  @relation(fields: [CountryID], references: [CountryID], onDelete: NoAction, onUpdate: NoAction, map: "FK__MaterialM__Count__7F2BE32F")
+  Materials                Materials[]
+}
+
+model MaterialPackagingType {
+  MaterialPackagingTypeID   Int         @id(map: "PK__Material__853AD197DB739CC6") @default(autoincrement())
+  MaterialPackagingTypeName String?     @db.NVarChar(15)
+  CreateDatetime            DateTime?   @default(now(), map: "DF__MaterialP__Creat__6BE40491") @db.DateTime
+  UpdateDatetime            DateTime?   @db.DateTime
+  Materials                 Materials[]
+}
+
+model Materials {
+  MaterialID              Int                      @id(map: "PK__Material__C5061317C72897CC") @default(autoincrement())
+  MaterialName            String?                  @db.NVarChar(50)
+  MaterialArticle         String?                  @db.NVarChar(65)
+  MaterialDescription     String?                  @db.NVarChar(255)
+  MaterialPackQuantity    Int?
+  MaterialPackagingTypeID Int?
+  MaterialManufacturerID  Int?
+  MaterialCategoryID      Int?
+  MaterialBaseUnitID      Int?
+  CreateDatetime          DateTime?                @default(now(), map: "DF__Materials__Creat__55F4C372") @db.DateTime
+  UpdateDatetime          DateTime?                @db.DateTime
+  ClinicMaterialStock     ClinicMaterialStock[]
+  MaterialManufacturer    MaterialManufacturer?    @relation(fields: [MaterialManufacturerID], references: [MaterialManufacturerID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Materials__Mater__04E4BC85")
+  MaterialPackagingType   MaterialPackagingType?   @relation(fields: [MaterialPackagingTypeID], references: [MaterialPackagingTypeID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Materials__Mater__05D8E0BE")
+  MaterialCategories      MaterialCategories?      @relation(fields: [MaterialCategoryID], references: [MaterialCategoryID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Materials__Mater__06CD04F7")
+  MaterialBaseUnit        MaterialBaseUnit?        @relation(fields: [MaterialBaseUnitID], references: [MaterialBaseUnitID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Materials__Mater__07C12930")
+  SupplyRequestMaterials  SupplyRequestMaterials[]
+}
+
+model MaterialUsage {
+  MaterialUsageID       Int                  @id(map: "PK__Material__95D374C8C168B5C8") @default(autoincrement())
+  MaterialQuantityUsed  Decimal?             @db.Decimal(8, 3)
+  MaterialUsageDateTime DateTime?            @db.DateTime
+  AppointmentID         Int?
+  ClinicMaterialStockID Int?
+  CreateDatetime        DateTime?            @default(now(), map: "DF__MaterialU__Creat__607251E5") @db.DateTime
+  UpdateDatetime        DateTime?            @db.DateTime
+  Appointments          Appointments?        @relation(fields: [AppointmentID], references: [AppointmentID], onDelete: NoAction, onUpdate: NoAction, map: "FK__MaterialU__Appoi__1F98B2C1")
+  ClinicMaterialStock   ClinicMaterialStock? @relation(fields: [ClinicMaterialStockID], references: [ClinicMaterialStockID], onDelete: NoAction, onUpdate: NoAction, map: "FK__MaterialU__Clini__208CD6FA")
+}
+
+model Patients {
+  PatientID         Int                 @id(map: "PK__Patients__970EC34676A98A66") @default(autoincrement())
+  PatientFullName   String?             @db.NVarChar(60)
+  PatientBirthDate  DateTime?           @db.Date
+  PatientPhone      String?             @db.VarChar(13)
+  CreateDatetime    DateTime?           @default(now(), map: "DF__Patients__Create__4D5F7D71") @db.DateTime
+  UpdateDatetime    DateTime?           @db.DateTime
+  ProcedureBookings ProcedureBookings[]
+}
+
+model PaymentMethods {
+  PaymentMethodID   Int        @id(map: "PK__PaymentM__DC31C1F36E86FD08") @default(autoincrement())
+  PaymentMethodName String?    @db.NVarChar(15)
+  CreateDatetime    DateTime?  @default(now(), map: "DF__PaymentMe__Creat__6442E2C9") @db.DateTime
+  UpdateDatetime    DateTime?  @db.DateTime
+  Invoices          Invoices[]
+}
+
+model ProcedureBookings {
+  ProcedureBookingID        Int                       @id(map: "PK__Procedur__8CC9621CF3834DF2") @default(autoincrement())
+  ProcedureBookingStatusID  Int?
+  ProcedureBookingCreatedAt DateTime?                 @default(dbgenerated("sysdatetime()"), map: "DF__Procedure__Proce__57DD0BE4") @db.DateTime
+  PatientID                 Int?
+  DoctorProcedureID         Int?
+  ProcedureBookingDateTime  DateTime                  @db.DateTime
+  CreateDatetime            DateTime?                 @default(now(), map: "DF__Procedure__Creat__58D1301D") @db.DateTime
+  UpdateDatetime            DateTime?                 @db.DateTime
+  BookingsOfAppointments    BookingsOfAppointments?
+  DoctorProcedures          DoctorProcedures?         @relation(fields: [DoctorProcedureID], references: [DoctorProcedureID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Procedure__Docto__5AB9788F")
+  Patients                  Patients?                 @relation(fields: [PatientID], references: [PatientID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Procedure__Patie__59C55456")
+  ProcedureBookingStatuses  ProcedureBookingStatuses? @relation(fields: [ProcedureBookingStatusID], references: [ProcedureBookingStatusID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Procedure__Proce__58D1301D")
+}
+
+model ProcedureBookingStatuses {
+  ProcedureBookingStatusID   Int                 @id(map: "PK__Procedur__F21BA9B271524A08") @default(autoincrement())
+  ProcedureBookingStatusName String?             @db.NVarChar(15)
+  CreateDatetime             DateTime?           @default(now(), map: "DF__Procedure__Creat__65370702") @db.DateTime
+  UpdateDatetime             DateTime?           @db.DateTime
+  ProcedureBookings          ProcedureBookings[]
+}
+
+model ProcedureCategories {
+  ProcedureCategoryID   Int          @id(map: "PK__Procedur__91FC8241612410C7") @default(autoincrement())
+  ProcedureCategoryName String?      @db.NVarChar(40)
+  CreateDatetime        DateTime?    @default(now(), map: "DF__Procedure__Creat__662B2B3B") @db.DateTime
+  UpdateDatetime        DateTime?    @db.DateTime
+  Procedures            Procedures[]
+}
+
+model Procedures {
+  ProcedureID          Int                  @id(map: "PK__Procedur__54C2E50D14409518") @default(autoincrement())
+  ProcedureName        String?              @db.NVarChar(40)
+  ProcedureCategoryID  Int?
+  ProcedureDescription String?              @db.NText
+  ProcedureDuration    DateTime?            @db.Time
+  ProcedurePrice       Decimal?             @db.Decimal(6, 1)
+  CreateDatetime       DateTime?            @default(now(), map: "DF__Procedure__Creat__51300E55") @db.DateTime
+  UpdateDatetime       DateTime?            @db.DateTime
+  DoctorProcedures     DoctorProcedures[]
+  ProcedureCategories  ProcedureCategories? @relation(fields: [ProcedureCategoryID], references: [ProcedureCategoryID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Procedure__Proce__45BE5BA9")
+}
+
+model Rooms {
+  RoomID         Int       @id(map: "PK__Rooms__32863919559E2B31") @default(autoincrement())
+  RoomNumber     String?   @db.VarChar(3)
+  RoomFloor      Int?
+  ClinicID       Int?
+  CreateDatetime DateTime? @default(now(), map: "DF__Rooms__CreateDat__4F47C5E3") @db.DateTime
+  UpdateDatetime DateTime? @db.DateTime
+  Doctors        Doctors[]
+  Clinics        Clinics?  @relation(fields: [ClinicID], references: [ClinicID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Rooms__ClinicID__72C60C4A")
+}
+
+model Suppliers {
+  SupplierID      Int              @id(map: "PK__Supplier__4BE666949F022FD8") @default(autoincrement())
+  SupplierName    String?          @db.NVarChar(40)
+  SupplierPhone   String?          @db.VarChar(15)
+  SupplierAddress String?          @db.NVarChar(255)
+  CityID          Int?
+  CreateDatetime  DateTime?        @default(now(), map: "DF__Suppliers__Creat__56E8E7AB") @db.DateTime
+  UpdateDatetime  DateTime?        @db.DateTime
+  Cities          Cities?          @relation(fields: [CityID], references: [CityID], onDelete: NoAction, onUpdate: NoAction, map: "FK__Suppliers__CityI__02084FDA")
+  SupplyRequests  SupplyRequests[]
+}
+
+model SupplyDeliveries {
+  SupplyDeliveryID          Int                       @id(map: "PK__SupplyDe__EBD5EF4C20D1F4C7") @default(autoincrement())
+  SupplyDeliveryDateTime    DateTime?                 @db.DateTime
+  SupplyDeliveryNumber      String?                   @db.NVarChar(35)
+  SupplyDeliveryTotalAmount Decimal?                  @db.Decimal(9, 2)
+  SupplyRequestID           Int?
+  CreateDatetime            DateTime?                 @default(now(), map: "DF__SupplyDel__Creat__5E8A0973") @db.DateTime
+  UpdateDatetime            DateTime?                 @db.DateTime
+  SupplyRequests            SupplyRequests?           @relation(fields: [SupplyRequestID], references: [SupplyRequestID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyDel__Suppl__17F790F9")
+  SupplyDeliveryMaterials   SupplyDeliveryMaterials[]
+}
+
+model SupplyDeliveryMaterials {
+  SupplyDeliveryMaterialsID   Int                     @id(map: "PK__SupplyDe__8510157A24305CE2") @default(autoincrement())
+  SupplyDeliveryPacksQuantity Int?
+  SupplyDeliveryID            Int?
+  ClinicMaterialStockID       Int?
+  SupplyRequestMaterialsID    Int?
+  CreateDatetime              DateTime?               @default(now(), map: "DF__SupplyDel__Creat__5F7E2DAC") @db.DateTime
+  UpdateDatetime              DateTime?               @db.DateTime
+  ClinicMaterialStock         ClinicMaterialStock?    @relation(fields: [ClinicMaterialStockID], references: [ClinicMaterialStockID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyDel__Clini__1BC821DD")
+  SupplyDeliveries            SupplyDeliveries?       @relation(fields: [SupplyDeliveryID], references: [SupplyDeliveryID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyDel__Suppl__1AD3FDA4")
+  SupplyRequestMaterials      SupplyRequestMaterials? @relation(fields: [SupplyRequestMaterialsID], references: [SupplyRequestMaterialsID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyDel__Suppl__1CBC4616")
+}
+
+model SupplyRequestMaterials {
+  SupplyRequestMaterialsID   Int                       @id(map: "PK__SupplyRe__7081AA6DC3413626") @default(autoincrement())
+  SupplyRequestPacksQuantity Int?
+  SupplyRequestPricePerPack  Decimal?                  @db.Decimal(8, 2)
+  SupplyRequestID            Int?
+  MaterialID                 Int?
+  CreateDatetime             DateTime?                 @default(now(), map: "DF__SupplyReq__Creat__5D95E53A") @db.DateTime
+  UpdateDatetime             DateTime?                 @db.DateTime
+  SupplyDeliveryMaterials    SupplyDeliveryMaterials[]
+  Materials                  Materials?                @relation(fields: [MaterialID], references: [MaterialID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyReq__Mater__151B244E")
+  SupplyRequests             SupplyRequests?           @relation(fields: [SupplyRequestID], references: [SupplyRequestID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyReq__Suppl__14270015")
+}
+
+model SupplyRequests {
+  SupplyRequestID          Int                      @id(map: "PK__SupplyRe__63400FBEE112B08E") @default(autoincrement())
+  SupplyRequestCreatedAt   DateTime?                @db.DateTime
+  SupplyRequestTotalAmount Decimal?                 @db.Decimal(9, 2)
+  SupplyRequestNumber      String?                  @db.NVarChar(30)
+  SupplyRequestStatusID    Int?
+  ClinicID                 Int?
+  SupplierID               Int?
+  CreateDatetime           DateTime?                @default(now(), map: "DF__SupplyReq__Creat__5CA1C101") @db.DateTime
+  UpdateDatetime           DateTime?                @db.DateTime
+  SupplyDeliveries         SupplyDeliveries[]
+  SupplyRequestMaterials   SupplyRequestMaterials[]
+  Clinics                  Clinics?                 @relation(fields: [ClinicID], references: [ClinicID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyReq__Clini__10566F31")
+  SupplyRequestStatuses    SupplyRequestStatuses?   @relation(fields: [SupplyRequestStatusID], references: [SupplyRequestStatusID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyReq__Suppl__0F624AF8")
+  Suppliers                Suppliers?               @relation(fields: [SupplierID], references: [SupplierID], onDelete: NoAction, onUpdate: NoAction, map: "FK__SupplyReq__Suppl__114A936A")
+}
+
+model SupplyRequestStatuses {
+  SupplyRequestStatusID   Int              @id(map: "PK__SupplyRe__919014E61B1FC663") @default(autoincrement())
+  SupplyRequestStatusName String?          @db.NVarChar(15)
+  CreateDatetime          DateTime?        @default(now(), map: "DF__SupplyReq__Creat__6AEFE058") @db.DateTime
+  UpdateDatetime          DateTime?        @db.DateTime
+  SupplyRequests          SupplyRequests[]
+}
+
+model sysdiagrams {
+  name         String @db.NVarChar(128)
+  principal_id Int
+  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B61473B0423") @default(autoincrement())
+  version      Int?
+  definition   Bytes?
+
+  @@unique([principal_id, name], map: "UK_principal_name")
+}
+
+model WorkDays {
+  WorkDayID       Int               @id(map: "PK__WorkDays__6D3F319E27CAE0DC") @default(autoincrement())
+  WeekDay         String?           @db.NVarChar(9)
+  CreateDatetime  DateTime?         @default(now(), map: "DF__WorkDays__Create__671F4F74") @db.DateTime
+  UpdateDatetime  DateTime?         @db.DateTime
+  ClinicSchedules ClinicSchedules[]
+  DoctorSchedules DoctorSchedules[]
+}
+
+model WorkHours {
+  WorkHourID        Int               @id(map: "PK__WorkHour__75C23DCE4F923455") @default(autoincrement())
+  WorkHourStartTime DateTime?         @db.Time
+  WorkHourEndTime   DateTime?         @db.Time
+  CreateDatetime    DateTime?         @default(now(), map: "DF__WorkHours__Creat__5224328E") @db.DateTime
+  UpdateDatetime    DateTime?         @db.DateTime
+  ClinicSchedules   ClinicSchedules[]
+  DoctorSchedules   DoctorSchedules[]
+}
